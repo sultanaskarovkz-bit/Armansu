@@ -1,0 +1,2650 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARMAN SU — Чистота горных вершин Алатау</title>
+    <meta name="description" content="Артезианская вода из собственной скважины в предгорьях Алатау. Более 5 лет на рынке. Доставка по Алматы.">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-deep: #0A2463;
+            --primary-blue: #1E3A8A;
+            --accent-cyan: #00D4FF;
+            --accent-teal: #22D3EE;
+            --white: #FFFFFF;
+            --silver: #C0C0C0;
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --font-display: 'Cormorant Garamond', serif;
+            --font-body: 'Montserrat', sans-serif;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: var(--font-body);
+            background: linear-gradient(135deg, #020617 0%, #0A2463 50%, #0f172a 100%);
+            color: var(--white);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--primary-deep);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-cyan);
+            border-radius: 4px;
+        }
+        
+        /* Ice Particles Background */
+        .ice-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        
+        .ice-crystal {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.3) 0%, rgba(0,212,255,0.2) 100%);
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+            animation: float 15s infinite ease-in-out;
+            opacity: 0.6;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-30px) rotate(45deg); }
+            50% { transform: translateY(-15px) rotate(90deg); }
+            75% { transform: translateY(-40px) rotate(135deg); }
+        }
+        
+        /* Navigation */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 20px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(20px);
+            background: rgba(10, 36, 99, 0.7);
+            border-bottom: 1px solid var(--glass-border);
+            transition: all 0.3s ease;
+        }
+        
+        .nav.scrolled {
+            padding: 15px 60px;
+            background: rgba(10, 36, 99, 0.95);
+        }
+        
+        .nav-logo {
+            font-family: var(--font-display);
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--white);
+            text-decoration: none;
+            letter-spacing: 3px;
+        }
+        
+        .nav-logo span {
+            color: var(--accent-cyan);
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+        
+        .nav-links a {
+            color: var(--white);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-cyan);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-links a:hover {
+            color: var(--accent-cyan);
+        }
+        
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+        
+        .nav-cta {
+            background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-teal) 100%);
+            color: var(--primary-deep);
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 212, 255, 0.3);
+        }
+        
+        .nav-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 212, 255, 0.5);
+        }
+        
+        .mobile-menu {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+        }
+        
+        .mobile-menu span {
+            width: 25px;
+            height: 2px;
+            background: var(--white);
+            transition: all 0.3s ease;
+        }
+        
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            padding: 100px 60px;
+        }
+        
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+        
+        #hero-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .hero-mountains {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60%;
+            background: linear-gradient(to top, var(--primary-deep) 0%, transparent 100%);
+            z-index: 1;
+        }
+        
+        .mountain-layer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            opacity: 0.3;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 100px;
+            max-width: 1400px;
+            width: 100%;
+        }
+        
+        .hero-text {
+            flex: 1;
+        }
+        
+        .hero-badge {
+            display: inline-block;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: clamp(48px, 6vw, 80px);
+            font-weight: 300;
+            line-height: 1.1;
+            margin-bottom: 30px;
+        }
+        
+        .hero-title strong {
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--white) 0%, var(--accent-cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hero-subtitle {
+            font-size: 18px;
+            font-weight: 300;
+            color: rgba(255,255,255,0.8);
+            max-width: 500px;
+            margin-bottom: 40px;
+            line-height: 1.8;
+        }
+        
+        .hero-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            background: linear-gradient(135deg, var(--accent-cyan) 0%, #00a8cc 100%);
+            color: var(--primary-deep);
+            padding: 18px 40px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 16px;
+            text-decoration: none;
+            transition: all 0.4s ease;
+            box-shadow: 0 10px 40px rgba(0, 212, 255, 0.4);
+        }
+        
+        .hero-cta:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 20px 60px rgba(0, 212, 255, 0.6);
+        }
+        
+        .hero-cta svg {
+            width: 24px;
+            height: 24px;
+        }
+        
+        .hero-bottle {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .hero-bottle img {
+            max-height: 70vh;
+            width: auto;
+            filter: drop-shadow(0 30px 60px rgba(0, 212, 255, 0.3));
+            animation: bottleFloat 6s ease-in-out infinite;
+        }
+        
+        @keyframes bottleFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(2deg); }
+        }
+        
+        .hero-glow {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(0,212,255,0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+        
+        /* Section Styles */
+        section {
+            position: relative;
+            z-index: 5;
+            padding: 120px 60px;
+        }
+        
+        .section-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .section-header {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+        
+        .section-label {
+            display: inline-block;
+            color: var(--accent-cyan);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            font-family: var(--font-display);
+            font-size: clamp(36px, 5vw, 56px);
+            font-weight: 400;
+            margin-bottom: 20px;
+        }
+        
+        .section-title strong {
+            font-weight: 700;
+        }
+        
+        .section-desc {
+            font-size: 18px;
+            color: rgba(255,255,255,0.7);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        /* About Section */
+        .about {
+            background: linear-gradient(180deg, transparent 0%, rgba(0, 212, 255, 0.03) 50%, transparent 100%);
+        }
+        
+        .about-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            margin-bottom: 80px;
+        }
+        
+        .stat-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px 30px;
+            text-align: center;
+            backdrop-filter: blur(20px);
+            transition: all 0.4s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 20px 40px rgba(0, 212, 255, 0.2);
+        }
+        
+        .stat-number {
+            font-family: var(--font-display);
+            font-size: 56px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--white) 0%, var(--accent-cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: rgba(255,255,255,0.7);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .about-story {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+        
+        .about-image {
+            position: relative;
+            border-radius: 24px;
+            overflow: hidden;
+        }
+        
+        .about-image img {
+            width: 100%;
+            height: 500px;
+            object-fit: cover;
+            border-radius: 24px;
+        }
+        
+        .about-image::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            width: 100%;
+            height: 100%;
+            border: 2px solid var(--accent-cyan);
+            border-radius: 24px;
+            z-index: -1;
+        }
+        
+        .about-text h3 {
+            font-family: var(--font-display);
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+        
+        .about-text p {
+            color: rgba(255,255,255,0.8);
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+        
+        /* Source Section */
+        .source {
+            background: linear-gradient(180deg, transparent 0%, rgba(10, 36, 99, 0.5) 50%, transparent 100%);
+        }
+        
+        .source-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+        
+        .source-visual {
+            position: relative;
+        }
+        
+        .depth-indicator {
+            position: relative;
+            height: 500px;
+            background: linear-gradient(to bottom, 
+                rgba(135, 206, 235, 0.2) 0%, 
+                rgba(0, 105, 148, 0.4) 30%,
+                rgba(0, 60, 100, 0.6) 60%,
+                rgba(10, 36, 99, 0.8) 100%);
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+        }
+        
+        .depth-layers {
+            position: absolute;
+            left: 30px;
+            top: 0;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 30px 0;
+        }
+        
+        .depth-layer {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .depth-line {
+            width: 40px;
+            height: 2px;
+            background: var(--accent-cyan);
+        }
+        
+        .depth-text {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent-cyan);
+        }
+        
+        .water-drop {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 100px;
+            background: linear-gradient(180deg, rgba(0, 212, 255, 0.6) 0%, rgba(0, 212, 255, 0.2) 100%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            animation: dropPulse 3s infinite ease-in-out;
+        }
+        
+        @keyframes dropPulse {
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.1); }
+        }
+        
+        .source-info h3 {
+            font-family: var(--font-display);
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+        
+        .source-info p {
+            color: rgba(255,255,255,0.8);
+            margin-bottom: 30px;
+        }
+        
+        .source-features {
+            display: grid;
+            gap: 20px;
+        }
+        
+        .source-feature {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            background: var(--glass-bg);
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease;
+        }
+        
+        .source-feature:hover {
+            border-color: var(--accent-cyan);
+            transform: translateX(10px);
+        }
+        
+        .feature-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-teal) 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .feature-icon svg {
+            width: 24px;
+            height: 24px;
+            color: var(--primary-deep);
+        }
+        
+        .feature-text h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .feature-text p {
+            font-size: 14px;
+            color: rgba(255,255,255,0.6);
+            margin: 0;
+        }
+        
+        /* Technology Section */
+        .technology {
+            background: linear-gradient(180deg, transparent 0%, rgba(0, 212, 255, 0.02) 50%, transparent 100%);
+        }
+        
+        .tech-timeline {
+            position: relative;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .tech-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--accent-cyan) 0%, var(--primary-blue) 100%);
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+        
+        .tech-step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 60px;
+            position: relative;
+        }
+        
+        .tech-step:nth-child(odd) {
+            flex-direction: row;
+        }
+        
+        .tech-step:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+        
+        .tech-content {
+            flex: 1;
+            padding: 0 60px;
+        }
+        
+        .tech-step:nth-child(odd) .tech-content {
+            text-align: right;
+        }
+        
+        .tech-step:nth-child(even) .tech-content {
+            text-align: left;
+        }
+        
+        .tech-number {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-teal) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-display);
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-deep);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.4);
+        }
+        
+        .tech-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            backdrop-filter: blur(20px);
+            transition: all 0.4s ease;
+        }
+        
+        .tech-card:hover {
+            transform: scale(1.02);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 20px 40px rgba(0, 212, 255, 0.15);
+        }
+        
+        .tech-card h3 {
+            font-family: var(--font-display);
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: var(--accent-cyan);
+        }
+        
+        .tech-card p {
+            color: rgba(255,255,255,0.8);
+            margin-bottom: 20px;
+        }
+        
+        .tech-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .tech-detail {
+            background: rgba(0, 212, 255, 0.1);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--accent-cyan);
+        }
+        
+        /* Composition Section */
+        .composition {
+            background: linear-gradient(180deg, transparent 0%, rgba(10, 36, 99, 0.3) 50%, transparent 100%);
+        }
+        
+        .composition-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+        
+        .comp-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(20px);
+            transition: all 0.4s ease;
+        }
+        
+        .comp-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-cyan);
+        }
+        
+        .comp-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .comp-name {
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .comp-value {
+            color: var(--accent-cyan);
+            font-weight: 700;
+            font-size: 18px;
+        }
+        
+        .comp-bar {
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .comp-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-cyan) 0%, var(--accent-teal) 100%);
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+        
+        .comp-norm {
+            font-size: 12px;
+            color: rgba(255,255,255,0.5);
+        }
+        
+        .comp-highlight {
+            grid-column: span 3;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.15) 0%, rgba(34, 211, 238, 0.1) 100%);
+            border-color: var(--accent-cyan);
+            padding: 50px;
+            text-align: center;
+        }
+        
+        .comp-highlight h3 {
+            font-family: var(--font-display);
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+        
+        .comp-benefits {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            flex-wrap: wrap;
+        }
+        
+        .comp-benefit {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .benefit-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-teal) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .benefit-icon svg {
+            width: 28px;
+            height: 28px;
+            color: var(--primary-deep);
+        }
+        
+        /* Certificates Section */
+        .certificates {
+            background: linear-gradient(180deg, transparent 0%, rgba(0, 212, 255, 0.03) 50%, transparent 100%);
+        }
+        
+        .cert-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+        
+        .cert-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            backdrop-filter: blur(20px);
+            transition: all 0.4s ease;
+            cursor: pointer;
+        }
+        
+        .cert-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 20px 40px rgba(0, 212, 255, 0.2);
+        }
+        
+        .cert-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2) 0%, rgba(34, 211, 238, 0.1) 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .cert-icon svg {
+            width: 40px;
+            height: 40px;
+            color: var(--accent-cyan);
+        }
+        
+        .cert-card h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .cert-card p {
+            font-size: 13px;
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 15px;
+        }
+        
+        .cert-badge {
+            display: inline-block;
+            background: rgba(34, 197, 94, 0.2);
+            color: #4ade80;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        /* Products Section */
+        .products {
+            background: linear-gradient(180deg, transparent 0%, rgba(10, 36, 99, 0.4) 50%, transparent 100%);
+        }
+        
+        .products-showcase {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+        
+        .product-card {
+            width: 280px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 40px 30px;
+            text-align: center;
+            backdrop-filter: blur(20px);
+            transition: all 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50%;
+            background: radial-gradient(ellipse at center top, rgba(0, 212, 255, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 30px 60px rgba(0, 212, 255, 0.25);
+        }
+        
+        .product-card:hover .product-image img {
+            transform: scale(1.1) translateY(-10px);
+        }
+        
+        .product-image {
+            height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        .product-image img {
+            max-height: 100%;
+            max-width: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.3));
+            transition: all 0.5s ease;
+        }
+        
+        .product-volume {
+            font-family: var(--font-display);
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            margin-bottom: 10px;
+        }
+        
+        .product-name {
+            font-size: 14px;
+            color: rgba(255,255,255,0.7);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        /* Clients Section */
+        .clients {
+            background: linear-gradient(180deg, transparent 0%, rgba(0, 212, 255, 0.02) 50%, transparent 100%);
+        }
+        
+        .clients-marquee {
+            overflow: hidden;
+            padding: 40px 0;
+        }
+        
+        .marquee-track {
+            display: flex;
+            animation: marquee 30s linear infinite;
+        }
+        
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        
+        .client-logo {
+            flex-shrink: 0;
+            width: 180px;
+            height: 80px;
+            margin: 0 30px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .client-logo span {
+            font-weight: 600;
+            color: rgba(255,255,255,0.8);
+            text-align: center;
+            font-size: 13px;
+        }
+        
+        .stm-section {
+            margin-top: 80px;
+            text-align: center;
+        }
+        
+        .stm-title {
+            font-family: var(--font-display);
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+        
+        .stm-desc {
+            color: rgba(255,255,255,0.7);
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+        
+        .stm-brands {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        .stm-brand {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .stm-brand:hover {
+            border-color: var(--accent-cyan);
+            transform: scale(1.05);
+        }
+        
+        /* Gallery Section */
+        .gallery {
+            background: linear-gradient(180deg, transparent 0%, rgba(10, 36, 99, 0.3) 50%, transparent 100%);
+        }
+        
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+        
+        .gallery-item {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            aspect-ratio: 4/3;
+            cursor: pointer;
+        }
+        
+        .gallery-item:nth-child(1) {
+            grid-column: span 2;
+            grid-row: span 2;
+        }
+        
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: all 0.5s ease;
+        }
+        
+        .gallery-item::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(10, 36, 99, 0.8) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+        
+        .gallery-item:hover::after {
+            opacity: 1;
+        }
+        
+        .gallery-overlay {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            z-index: 2;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+        }
+        
+        .gallery-item:hover .gallery-overlay {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .gallery-overlay span {
+            background: var(--accent-cyan);
+            color: var(--primary-deep);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        /* Contact Section */
+        .contact {
+            background: linear-gradient(180deg, transparent 0%, var(--primary-deep) 100%);
+            padding-bottom: 60px;
+        }
+        
+        .contact-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+        }
+        
+        .contact-info h3 {
+            font-family: var(--font-display);
+            font-size: 36px;
+            margin-bottom: 30px;
+        }
+        
+        .contact-info p {
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 40px;
+        }
+        
+        .contact-methods {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .contact-method {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: var(--glass-bg);
+            padding: 20px 25px;
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            text-decoration: none;
+            color: var(--white);
+            transition: all 0.3s ease;
+        }
+        
+        .contact-method:hover {
+            border-color: var(--accent-cyan);
+            transform: translateX(10px);
+        }
+        
+        .contact-method-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-teal) 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .contact-method-icon svg {
+            width: 24px;
+            height: 24px;
+            color: var(--primary-deep);
+        }
+        
+        .contact-method-text span {
+            display: block;
+            font-size: 12px;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 4px;
+        }
+        
+        .contact-method-text strong {
+            font-size: 16px;
+        }
+        
+        .contact-whatsapp {
+            margin-top: 40px;
+        }
+        
+        .whatsapp-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+            color: var(--white);
+            padding: 20px 40px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 18px;
+            text-decoration: none;
+            transition: all 0.4s ease;
+            box-shadow: 0 10px 40px rgba(37, 211, 102, 0.4);
+        }
+        
+        .whatsapp-btn:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 20px 60px rgba(37, 211, 102, 0.6);
+        }
+        
+        .whatsapp-btn svg {
+            width: 28px;
+            height: 28px;
+        }
+        
+        .contact-form-wrapper {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 50px;
+            backdrop-filter: blur(20px);
+        }
+        
+        .contact-form h4 {
+            font-family: var(--font-display);
+            font-size: 24px;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 10px;
+            color: rgba(255,255,255,0.8);
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 15px 20px;
+            font-size: 16px;
+            color: var(--white);
+            font-family: var(--font-body);
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+        }
+        
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .form-submit {
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-teal) 100%);
+            color: var(--primary-deep);
+            border: none;
+            padding: 18px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .form-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.4);
+        }
+        
+        /* Footer */
+        .footer {
+            background: var(--primary-deep);
+            padding: 60px;
+            border-top: 1px solid var(--glass-border);
+        }
+        
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .footer-logo {
+            font-family: var(--font-display);
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--white);
+        }
+        
+        .footer-logo span {
+            color: var(--accent-cyan);
+        }
+        
+        .footer-links {
+            display: flex;
+            gap: 30px;
+        }
+        
+        .footer-links a {
+            color: rgba(255,255,255,0.6);
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+        
+        .footer-links a:hover {
+            color: var(--accent-cyan);
+        }
+        
+        .footer-social {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .footer-social a {
+            width: 45px;
+            height: 45px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .footer-social a:hover {
+            border-color: var(--accent-cyan);
+            transform: translateY(-3px);
+        }
+        
+        .footer-social svg {
+            width: 20px;
+            height: 20px;
+            color: var(--white);
+        }
+        
+        /* Lightbox */
+        .lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+        
+        .lightbox.active {
+            display: flex;
+        }
+        
+        .lightbox-content {
+            max-width: 90%;
+            max-height: 90%;
+        }
+        
+        .lightbox-content img {
+            max-width: 100%;
+            max-height: 80vh;
+            border-radius: 16px;
+        }
+        
+        .lightbox-close {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .lightbox-close:hover {
+            border-color: var(--accent-cyan);
+            transform: rotate(90deg);
+        }
+        
+        .lightbox-close svg {
+            width: 24px;
+            height: 24px;
+            color: var(--white);
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .nav {
+                padding: 15px 30px;
+            }
+            
+            section {
+                padding: 80px 30px;
+            }
+            
+            .hero {
+                padding: 100px 30px;
+            }
+            
+            .hero-content {
+                flex-direction: column;
+                gap: 60px;
+            }
+            
+            .hero-text {
+                text-align: center;
+            }
+            
+            .hero-subtitle {
+                margin: 0 auto 40px;
+            }
+            
+            .about-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .about-story {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+            
+            .source-content {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+            
+            .composition-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .comp-highlight {
+                grid-column: span 2;
+            }
+            
+            .cert-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .contact-content {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+            
+            .gallery-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .gallery-item:nth-child(1) {
+                grid-column: span 1;
+                grid-row: span 1;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .nav-cta {
+                display: none;
+            }
+            
+            .mobile-menu {
+                display: flex;
+            }
+            
+            .hero-title {
+                font-size: 36px;
+            }
+            
+            .about-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stat-card {
+                padding: 30px 20px;
+            }
+            
+            .stat-number {
+                font-size: 40px;
+            }
+            
+            .tech-step {
+                flex-direction: column !important;
+            }
+            
+            .tech-content {
+                text-align: center !important;
+                padding: 20px;
+            }
+            
+            .tech-number {
+                position: relative;
+                left: auto;
+                transform: none;
+                margin-bottom: 20px;
+            }
+            
+            .tech-line {
+                display: none;
+            }
+            
+            .composition-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .comp-highlight {
+                grid-column: span 1;
+            }
+            
+            .comp-benefits {
+                flex-direction: column;
+                gap: 30px;
+            }
+            
+            .cert-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .products-showcase {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                gap: 30px;
+                text-align: center;
+            }
+            
+            .footer-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+        
+        /* Mobile Menu */
+        .mobile-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 36, 99, 0.98);
+            z-index: 999;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+        }
+        
+        .mobile-nav.active {
+            display: flex;
+        }
+        
+        .mobile-nav a {
+            color: var(--white);
+            text-decoration: none;
+            font-size: 24px;
+            font-weight: 500;
+        }
+        
+        .mobile-close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <!-- Ice Particles -->
+    <div class="ice-particles" id="iceParticles"></div>
+    
+    <!-- Navigation -->
+    <nav class="nav" id="nav">
+        <a href="#hero" class="nav-logo">ARMAN <span>SU</span></a>
+        <ul class="nav-links">
+            <li><a href="#about">О нас</a></li>
+            <li><a href="#source">Источник</a></li>
+            <li><a href="#technology">Технология</a></li>
+            <li><a href="#products">Продукция</a></li>
+            <li><a href="#gallery">Галерея</a></li>
+            <li><a href="#contact">Контакты</a></li>
+        </ul>
+        <a href="https://wa.me/77479188888?text=Здравствуйте!%20Хочу%20заказать%20воду%20ARMAN%20SU" class="nav-cta" target="_blank">Заказать</a>
+        <div class="mobile-menu" onclick="toggleMobileMenu()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </nav>
+    
+    <!-- Mobile Menu -->
+    <div class="mobile-nav" id="mobileNav">
+        <div class="mobile-close" onclick="toggleMobileMenu()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </div>
+        <a href="#about" onclick="toggleMobileMenu()">О нас</a>
+        <a href="#source" onclick="toggleMobileMenu()">Источник</a>
+        <a href="#technology" onclick="toggleMobileMenu()">Технология</a>
+        <a href="#products" onclick="toggleMobileMenu()">Продукция</a>
+        <a href="#gallery" onclick="toggleMobileMenu()">Галерея</a>
+        <a href="#contact" onclick="toggleMobileMenu()">Контакты</a>
+        <a href="https://wa.me/77479188888?text=Здравствуйте!%20Хочу%20заказать%20воду%20ARMAN%20SU" class="nav-cta" target="_blank">Заказать</a>
+    </div>
+    
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+        <div class="hero-bg">
+            <canvas id="hero-canvas"></canvas>
+        </div>
+        <div class="hero-mountains">
+            <svg class="mountain-layer" viewBox="0 0 1440 320" preserveAspectRatio="none" style="height: 100%;">
+                <path fill="rgba(0, 212, 255, 0.1)" d="M0,224L48,213.3C96,203,192,181,288,181.3C384,181,480,203,576,218.7C672,235,768,245,864,234.7C960,224,1056,192,1152,181.3C1248,171,1344,181,1392,186.7L1440,192L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+            </svg>
+        </div>
+        <div class="hero-content">
+            <div class="hero-text">
+                <div class="hero-badge">🏔️ Предгорья Алатау</div>
+                <h1 class="hero-title">
+                    Чистота,<br>
+                    <strong>рождённая в горах</strong>
+                </h1>
+                <p class="hero-subtitle">
+                    Артезианская вода из собственной скважины №6953 в экологически чистом районе предгорий Алатау. Более 5 лет безупречной репутации.
+                </p>
+                <a href="https://wa.me/77479188888?text=Здравствуйте!%20Хочу%20заказать%20воду%20ARMAN%20SU" class="hero-cta" target="_blank">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                    </svg>
+                    Заказать через WhatsApp
+                </a>
+            </div>
+            <div class="hero-bottle">
+                <div class="hero-glow"></div>
+                <img src="products/bottle_5l.png" alt="ARMAN SU 5L" id="heroBottle">
+            </div>
+        </div>
+    </section>
+    
+    <!-- About Section -->
+    <section class="about" id="about">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-label">О компании</span>
+                <h2 class="section-title">Мы создаём воду, <strong>которой доверяют</strong></h2>
+                <p class="section-desc">Более 5 лет мы поставляем чистую артезианскую воду крупнейшим компаниям Казахстана</p>
+            </div>
+            
+            <div class="about-grid">
+                <div class="stat-card">
+                    <div class="stat-number" data-target="5">0</div>
+                    <div class="stat-label">Лет на рынке</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" data-target="60000">0</div>
+                    <div class="stat-label">Литров в сутки</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" data-target="10">0</div>
+                    <div class="stat-label">СТМ брендов</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" data-target="100">0</div>
+                    <div class="stat-label">% Казахстанское</div>
+                </div>
+            </div>
+            
+            <div class="about-story">
+                <div class="about-image">
+                    <img src="gallery/img_16.57.32.jpeg" alt="Завод ARMAN SU">
+                </div>
+                <div class="about-text">
+                    <h3>Завод-производитель бутилированной воды</h3>
+                    <p>ТОО "armansu.kz" — это современное производство, расположенное в Алматинской области, Карасайском районе, селе Кыргауылды. Наш завод оснащён передовым оборудованием для очистки и розлива воды.</p>
+                    <p>Мы работаем с крупнейшими банками, сетями АЗС, гостиницами и медицинскими центрами. Также производим воду под собственными торговыми марками наших партнёров.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Source Section -->
+    <section class="source" id="source">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-label">Источник воды</span>
+                <h2 class="section-title">Артезианская скважина <strong>№6953</strong></h2>
+                <p class="section-desc">Собственный источник в экологически чистом районе предгорий Алатау</p>
+            </div>
+            
+            <div class="source-content">
+                <div class="source-visual">
+                    <div class="depth-indicator">
+                        <div class="depth-layers">
+                            <div class="depth-layer">
+                                <span class="depth-line"></span>
+                                <span class="depth-text">Поверхность</span>
+                            </div>
+                            <div class="depth-layer">
+                                <span class="depth-line"></span>
+                                <span class="depth-text">50 м</span>
+                            </div>
+                            <div class="depth-layer">
+                                <span class="depth-line"></span>
+                                <span class="depth-text">100 м</span>
+                            </div>
+                            <div class="depth-layer">
+                                <span class="depth-line"></span>
+                                <span class="depth-text">Артезианский слой</span>
+                            </div>
+                        </div>
+                        <div class="water-drop"></div>
+                    </div>
+                </div>
+                
+                <div class="source-info">
+                    <h3>Вода из сердца природы</h3>
+                    <p>Наша скважина расположена в предгорьях Алатау — одном из самых экологически чистых регионов Казахстана. Вода проходит естественную фильтрацию через горные породы, обогащаясь полезными минералами.</p>
+                    
+                    <div class="source-features">
+                        <div class="source-feature">
+                            <div class="feature-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                                    <path d="M2 17l10 5 10-5"/>
+                                    <path d="M2 12l10 5 10-5"/>
+                                </svg>
+                            </div>
+                            <div class="feature-text">
+                                <h4>Карасайский район</h4>
+                                <p>Село Кыргауылды, Алматинская область</p>
+                            </div>
+                        </div>
+                        <div class="source-feature">
+                            <div class="feature-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                    <polyline points="22 4 12 14.01 9 11.01"/>
+                                </svg>
+                            </div>
+                            <div class="feature-text">
+                                <h4>Экологическая чистота</h4>
+                                <p>Удалённость от промышленных зон</p>
+                            </div>
+                        </div>
+                        <div class="source-feature">
+                            <div class="feature-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                                </svg>
+                            </div>
+                            <div class="feature-text">
+                                <h4>Природная минерализация</h4>
+                                <p>Оптимальный баланс микроэлементов</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Technology Section -->
+    <section class="technology" id="technology">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-label">Технология очистки</span>
+                <h2 class="section-title">3-ступенчатая <strong>система очистки</strong></h2>
+                <p class="section-desc">Современные технологии для идеальной чистоты воды</p>
+            </div>
+            
+            <div class="tech-timeline">
+                <div class="tech-line"></div>
+                
+                <div class="tech-step">
+                    <div class="tech-content">
+                        <div class="tech-card">
+                            <h3>Предварительная фильтрация</h3>
+                            <p>Первичная очистка от механических примесей с использованием многоступенчатой системы фильтров</p>
+                            <div class="tech-details">
+                                <span class="tech-detail">Активированный камень</span>
+                                <span class="tech-detail">Активированный уголь</span>
+                                <span class="tech-detail">12 фильтров</span>
+                                <span class="tech-detail">Катионит</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tech-number">1</div>
+                    <div class="tech-content"></div>
+                </div>
+                
+                <div class="tech-step">
+                    <div class="tech-content"></div>
+                    <div class="tech-number">2</div>
+                    <div class="tech-content">
+                        <div class="tech-card">
+                            <h3>Обратный осмос</h3>
+                            <p>Глубокая очистка на молекулярном уровне с удалением всех растворённых солей и примесей</p>
+                            <div class="tech-details">
+                                <span class="tech-detail">Мембранный фильтр</span>
+                                <span class="tech-detail">Суперфильтр</span>
+                                <span class="tech-detail">99.9% очистка</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tech-step">
+                    <div class="tech-content">
+                        <div class="tech-card">
+                            <h3>УФ-обеззараживание</h3>
+                            <p>Финальная стерилизация ультрафиолетом для полного уничтожения бактерий и вирусов</p>
+                            <div class="tech-details">
+                                <span class="tech-detail">Ультрафиолет</span>
+                                <span class="tech-detail">Озонирование</span>
+                                <span class="tech-detail">Стерильность</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tech-number">3</div>
+                    <div class="tech-content"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Composition Section -->
+    <section class="composition" id="composition">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-label">Состав воды</span>
+                <h2 class="section-title">Идеальный <strong>баланс</strong></h2>
+                <p class="section-desc">Лабораторные показатели значительно лучше нормативов</p>
+            </div>
+            
+            <div class="composition-grid">
+                <div class="comp-card">
+                    <div class="comp-header">
+                        <span class="comp-name">pH</span>
+                        <span class="comp-value">5.9</span>
+                    </div>
+                    <div class="comp-bar">
+                        <div class="comp-bar-fill" style="width: 62%"></div>
+                    </div>
+                    <span class="comp-norm">Норма: 4.5-9.5</span>
+                </div>
+                
+                <div class="comp-card">
+                    <div class="comp-header">
+                        <span class="comp-name">Жёсткость</span>
+                        <span class="comp-value">1.0 моль/дм³</span>
+                    </div>
+                    <div class="comp-bar">
+                        <div class="comp-bar-fill" style="width: 14%"></div>
+                    </div>
+                    <span class="comp-norm">Норма: до 7.0</span>
+                </div>
+                
+                <div class="comp-card">
+                    <div class="comp-header">
+                        <span class="comp-name">Сухой остаток</span>
+                        <span class="comp-value">45 мг/дм³</span>
+                    </div>
+                    <div class="comp-bar">
+                        <div class="comp-bar-fill" style="width: 4.5%"></div>
+                    </div>
+                    <span class="comp-norm">Норма: до 1000</span>
+                </div>
+                
+                <div class="comp-card">
+                    <div class="comp-header">
+                        <span class="comp-name">Нитраты</span>
+                        <span class="comp-value">5.58 мг/дм³</span>
+                    </div>
+                    <div class="comp-bar">
+                        <div class="comp-bar-fill" style="width: 28%"></div>
+                    </div>
+                    <span class="comp-norm">Норма: до 20</span>
+                </div>
+                
+                <div class="comp-card">
+                    <div class="comp-header">
+                        <span class="comp-name">Хлориды</span>
+                        <span class="comp-value">17.3 мг/дм³</span>
+                    </div>
+                    <div class="comp-bar">
+                        <div class="comp-bar-fill" style="width: 7%"></div>
+                    </div>
+                    <span class="comp-norm">Норма: до 250</span>
+                </div>
+                
+                <div class="comp-card">
+                    <div class="comp-header">
+                        <span class="comp-name">Железо</span>
+                        <span class="comp-value">0 мг/дм³</span>
+                    </div>
+                    <div class="comp-bar">
+                        <div class="comp-bar-fill" style="width: 0%"></div>
+                    </div>
+                    <span class="comp-norm">Норма: до 0.3</span>
+                </div>
+                
+                <div class="comp-card comp-highlight">
+                    <h3>Польза для здоровья</h3>
+                    <div class="comp-benefits">
+                        <div class="comp-benefit">
+                            <div class="benefit-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                </svg>
+                            </div>
+                            <span>Оптимальный pH</span>
+                        </div>
+                        <div class="comp-benefit">
+                            <div class="benefit-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                                </svg>
+                            </div>
+                            <span>Низкая минерализация</span>
+                        </div>
+                        <div class="comp-benefit">
+                            <div class="benefit-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                    <polyline points="22 4 12 14.01 9 11.01"/>
+                                </svg>
+                            </div>
+                            <span>Без вредных примесей</span>
+                        </div>
+                        <div class="comp-benefit">
+                            <div class="benefit-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                                    <line x1="9" y1="9" x2="9.01" y2="9"/>
+                                    <line x1="15" y1="9" x2="15.01" y2="9"/>
+                                </svg>
+                            </div>
+                            <span>Природные минералы</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Certificates Section -->
+    <section class="certificates" id="certificates">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-label">Сертификаты</span>
+                <h2 class="section-title">Международные <strong>стандарты</strong></h2>
+                <p class="section-desc">Соответствуем всем требованиям РК и ЕАЭС</p>
+            </div>
+            
+            <div class="cert-grid">
+                <div class="cert-card" onclick="openPDF('certificates/iso_cert.pdf')">
+                    <div class="cert-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <line x1="16" y1="13" x2="8" y2="13"/>
+                            <line x1="16" y1="17" x2="8" y2="17"/>
+                            <polyline points="10 9 9 9 8 9"/>
+                        </svg>
+                    </div>
+                    <h4>ISO 9001-2016</h4>
+                    <p>Система менеджмента качества</p>
+                    <span class="cert-badge">Действующий</span>
+                </div>
+                
+                <div class="cert-card" onclick="openPDF('certificates/eas_2023.pdf')">
+                    <div class="cert-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M2 12h20"/>
+                            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                        </svg>
+                    </div>
+                    <h4>Декларация ЕАС</h4>
+                    <p>Евразийский экономический союз</p>
+                    <span class="cert-badge">Действующий</span>
+                </div>
+                
+                <div class="cert-card" onclick="openPDF('certificates/st_kz_cert.pdf')">
+                    <div class="cert-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                    </div>
+                    <h4>Сертификат СТ-KZ</h4>
+                    <p>Происхождение товара</p>
+                    <span class="cert-badge">Действующий</span>
+                </div>
+                
+                <div class="cert-card" onclick="openPDF('certificates/industrial_cert.pdf')">
+                    <div class="cert-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                        </svg>
+                    </div>
+                    <h4>Индустриальный сертификат</h4>
+                    <p>АТАМЕКЕН</p>
+                    <span class="cert-badge">Действующий</span>
+                </div>
+                
+                <div class="cert-card" onclick="openPDF('certificates/health_cert.pdf')">
+                    <div class="cert-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                        </svg>
+                    </div>
+                    <h4>Санитарно-эпидемиологическое</h4>
+                    <p>Заключение Минздрава РК</p>
+                    <span class="cert-badge">Действующий</span>
+                </div>
+                
+                <div class="cert-card" onclick="openPDF('certificates/nds_cert.pdf')">
+                    <div class="cert-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+                            <line x1="1" y1="10" x2="23" y2="10"/>
+                        </svg>
+                    </div>
+                    <h4>Свидетельство НДС</h4>
+                    <p>БИН 190340004832</p>
+                    <span class="cert-badge">Действующий</span>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Products Section -->
+    <section class="products" id="products">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-label">Продукция</span>
+                <h2 class="section-title">Выберите свой <strong>объём</strong></h2>
+                <p class="section-desc">Полная линейка от 0.25 л до 18.9 л</p>
+            </div>
+            
+            <div class="products-showcase">
+                <div class="product-card">
+                    <div class="product-image">
+                        <img src="products/bottle_05l.png" alt="ARMAN SU 0.5L">
+                    </div>
+                    <div class="product-volume">0.5 л</div>
+                    <div class="product-name">Питьевая вода</div>
+                </div>
+                
+                <div class="product-card">
+                    <div class="product-image">
+                        <img src="products/bottle_1l.png" alt="ARMAN SU 1L">
+                    </div>
+                    <div class="product-volume">1 л</div>
+                    <div class="product-name">Питьевая вода</div>
+                </div>
+                
+                <div class="product-card">
+                    <div class="product-image">
+                        <img src="products/bottle_5l.png" alt="ARMAN SU 5L">
+                    </div>
+                    <div class="product-volume">5 л</div>
+                    <div class="product-name">Питьевая вода</div>
+                </div>
+                
+                <div class="product-card">
+                    <div class="product-image">
+                        <img src="products/bottle_19l.png" alt="ARMAN SU 18.9L">
+                    </div>
+                    <div class="product-volume">18.9 л</div>
+                    <div class="product-name">Для кулера</div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Clients Section -->
+    <section class="clients" id="clients">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-label">Клиенты</span>
+                <h2 class="section-title">Нам <strong>доверяют</strong></h2>
+                <p class="section-desc">Крупнейшие компании Казахстана</p>
+            </div>
+            
+            <div class="clients-marquee">
+                <div class="marquee-track">
+                    <div class="client-logo"><span>Bank RBK</span></div>
+                    <div class="client-logo"><span>ВТБ Казахстан</span></div>
+                    <div class="client-logo"><span>Отбасы Банк</span></div>
+                    <div class="client-logo"><span>Royal Petrol</span></div>
+                    <div class="client-logo"><span>Газпромнефть</span></div>
+                    <div class="client-logo"><span>Allur Auto</span></div>
+                    <div class="client-logo"><span>RIXOS</span></div>
+                    <div class="client-logo"><span>Рахат Палас</span></div>
+                    <div class="client-logo"><span>BI Urban</span></div>
+                    <div class="client-logo"><span>GIPPO</span></div>
+                    <!-- Duplicate for seamless loop -->
+                    <div class="client-logo"><span>Bank RBK</span></div>
+                    <div class="client-logo"><span>ВТБ Казахстан</span></div>
+                    <div class="client-logo"><span>Отбасы Банк</span></div>
+                    <div class="client-logo"><span>Royal Petrol</span></div>
+                    <div class="client-logo"><span>Газпромнефть</span></div>
+                    <div class="client-logo"><span>Allur Auto</span></div>
+                    <div class="client-logo"><span>RIXOS</span></div>
+                    <div class="client-logo"><span>Рахат Палас</span></div>
+                    <div class="client-logo"><span>BI Urban</span></div>
+                    <div class="client-logo"><span>GIPPO</span></div>
+                </div>
+            </div>
+            
+            <div class="stm-section">
+                <h3 class="stm-title">СТМ-производство</h3>
+                <p class="stm-desc">Создаём воду под вашим брендом. Более 10 успешных СТМ-проектов</p>
+                <div class="stm-brands">
+                    <span class="stm-brand">G-Drive (Газпром)</span>
+                    <span class="stm-brand">Gas Energy</span>
+                    <span class="stm-brand">Arbuz Group</span>
+                    <span class="stm-brand">Аптеки Rauza</span>
+                    <span class="stm-brand">Tulpar</span>
+                    <span class="stm-brand">Eco Petrol</span>
+                    <span class="stm-brand">Kulikov</span>
+                    <span class="stm-brand">Chocolife</span>
+                    <span class="stm-brand">Baganashil</span>
+                    <span class="stm-brand">Мой Текели</span>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Gallery Section -->
+    <section class="gallery" id="gallery">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-label">Галерея</span>
+                <h2 class="section-title">Наше <strong>производство</strong></h2>
+                <p class="section-desc">Современный завод с полным циклом производства</p>
+            </div>
+            
+            <div class="gallery-grid">
+                <div class="gallery-item" onclick="openLightbox('gallery/img_16.57.32.jpeg')">
+                    <img src="gallery/img_16.57.32.jpeg" alt="Производство ARMAN SU">
+                    <div class="gallery-overlay"><span>Производство</span></div>
+                </div>
+                <div class="gallery-item" onclick="openLightbox('gallery/img_16.57.33.jpeg')">
+                    <img src="gallery/img_16.57.33.jpeg" alt="Линия розлива">
+                    <div class="gallery-overlay"><span>Линия розлива</span></div>
+                </div>
+                <div class="gallery-item" onclick="openLightbox('gallery/img_16.57.33_1.jpeg')">
+                    <img src="gallery/img_16.57.33_1.jpeg" alt="Оборудование">
+                    <div class="gallery-overlay"><span>Оборудование</span></div>
+                </div>
+                <div class="gallery-item" onclick="openLightbox('gallery/img_16.57.33_2.jpeg')">
+                    <img src="gallery/img_16.57.33_2.jpeg" alt="Склад">
+                    <div class="gallery-overlay"><span>Склад</span></div>
+                </div>
+                <div class="gallery-item" onclick="openLightbox('gallery/img_16.57.34.jpeg')">
+                    <img src="gallery/img_16.57.34.jpeg" alt="Продукция">
+                    <div class="gallery-overlay"><span>Продукция</span></div>
+                </div>
+                <div class="gallery-item" onclick="openLightbox('gallery/img_16.57.34_1.jpeg')">
+                    <img src="gallery/img_16.57.34_1.jpeg" alt="Доставка">
+                    <div class="gallery-overlay"><span>Доставка</span></div>
+                </div>
+                <div class="gallery-item" onclick="openLightbox('gallery/img_16.57.34_2.jpeg')">
+                    <img src="gallery/img_16.57.34_2.jpeg" alt="Контроль качества">
+                    <div class="gallery-overlay"><span>Контроль качества</span></div>
+                </div>
+                <div class="gallery-item" onclick="openLightbox('gallery/img_16.57.34_3.jpeg')">
+                    <img src="gallery/img_16.57.34_3.jpeg" alt="Упаковка">
+                    <div class="gallery-overlay"><span>Упаковка</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Contact Section -->
+    <section class="contact" id="contact">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-label">Контакты</span>
+                <h2 class="section-title">Закажите <strong>сейчас</strong></h2>
+                <p class="section-desc">Бесплатная доставка по Алматы</p>
+            </div>
+            
+            <div class="contact-content">
+                <div class="contact-info">
+                    <h3>Свяжитесь с нами</h3>
+                    <p>Мы всегда на связи и готовы ответить на ваши вопросы. Основной способ связи — WhatsApp.</p>
+                    
+                    <div class="contact-methods">
+                        <a href="tel:+77479188888" class="contact-method">
+                            <div class="contact-method-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                                </svg>
+                            </div>
+                            <div class="contact-method-text">
+                                <span>Телефон</span>
+                                <strong>+7 747 918 8888</strong>
+                            </div>
+                        </a>
+                        
+                        <a href="mailto:armansu_an@mail.ru" class="contact-method">
+                            <div class="contact-method-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                                    <polyline points="22,6 12,13 2,6"/>
+                                </svg>
+                            </div>
+                            <div class="contact-method-text">
+                                <span>Email</span>
+                                <strong>armansu_an@mail.ru</strong>
+                            </div>
+                        </a>
+                        
+                        <a href="https://instagram.com/armansu.kz" target="_blank" class="contact-method">
+                            <div class="contact-method-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+                                </svg>
+                            </div>
+                            <div class="contact-method-text">
+                                <span>Instagram</span>
+                                <strong>@armansu.kz</strong>
+                            </div>
+                        </a>
+                    </div>
+                    
+                    <div class="contact-whatsapp">
+                        <a href="https://wa.me/77479188888?text=Здравствуйте!%20Хочу%20заказать%20воду%20ARMAN%20SU" class="whatsapp-btn" target="_blank">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                            </svg>
+                            Заказать через WhatsApp
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="contact-form-wrapper">
+                    <form class="contact-form" id="contactForm">
+                        <h4>Оставить заявку</h4>
+                        <div class="form-group">
+                            <label>Ваше имя</label>
+                            <input type="text" name="name" placeholder="Введите имя" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Телефон</label>
+                            <input type="tel" name="phone" placeholder="+7 (___) ___ __ __" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Сообщение</label>
+                            <textarea name="message" placeholder="Что вы хотите заказать?"></textarea>
+                        </div>
+                        <button type="submit" class="form-submit">Отправить заявку</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-logo">ARMAN <span>SU</span></div>
+            <div class="footer-links">
+                <a href="#about">О нас</a>
+                <a href="#products">Продукция</a>
+                <a href="#certificates">Сертификаты</a>
+                <a href="#contact">Контакты</a>
+            </div>
+            <div class="footer-social">
+                <a href="https://instagram.com/armansu.kz" target="_blank">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+                    </svg>
+                </a>
+                <a href="https://wa.me/77479188888" target="_blank">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox">
+        <div class="lightbox-close" onclick="closeLightbox()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </div>
+        <div class="lightbox-content">
+            <img id="lightboxImage" src="" alt="">
+        </div>
+    </div>
+    
+    <script>
+        // Initialize GSAP
+        gsap.registerPlugin(ScrollTrigger);
+        
+        // Ice Particles
+        function createIceParticles() {
+            const container = document.getElementById('iceParticles');
+            const particleCount = 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'ice-crystal';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                particle.style.width = (10 + Math.random() * 20) + 'px';
+                particle.style.height = (10 + Math.random() * 20) + 'px';
+                particle.style.opacity = 0.2 + Math.random() * 0.4;
+                container.appendChild(particle);
+            }
+        }
+        createIceParticles();
+        
+        // Three.js Hero Background
+        const canvas = document.getElementById('hero-canvas');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        
+        // Create floating crystals
+        const crystalGeometry = new THREE.OctahedronGeometry(0.5, 0);
+        const crystalMaterial = new THREE.MeshPhongMaterial({
+            color: 0x00d4ff,
+            transparent: true,
+            opacity: 0.6,
+            shininess: 100
+        });
+        
+        const crystals = [];
+        for (let i = 0; i < 50; i++) {
+            const crystal = new THREE.Mesh(crystalGeometry, crystalMaterial);
+            crystal.position.x = (Math.random() - 0.5) * 30;
+            crystal.position.y = (Math.random() - 0.5) * 20;
+            crystal.position.z = (Math.random() - 0.5) * 20 - 10;
+            crystal.rotation.x = Math.random() * Math.PI;
+            crystal.rotation.y = Math.random() * Math.PI;
+            crystal.scale.setScalar(Math.random() * 0.5 + 0.3);
+            crystal.userData = {
+                rotSpeed: (Math.random() - 0.5) * 0.02,
+                floatSpeed: Math.random() * 0.005 + 0.002,
+                floatOffset: Math.random() * Math.PI * 2
+            };
+            scene.add(crystal);
+            crystals.push(crystal);
+        }
+        
+        // Lights
+        const ambientLight = new THREE.AmbientLight(0x404040, 0.5);
+        scene.add(ambientLight);
+        
+        const directionalLight = new THREE.DirectionalLight(0x00d4ff, 1);
+        directionalLight.position.set(5, 5, 5);
+        scene.add(directionalLight);
+        
+        const pointLight = new THREE.PointLight(0x22d3ee, 1, 50);
+        pointLight.position.set(-5, 5, 5);
+        scene.add(pointLight);
+        
+        camera.position.z = 10;
+        
+        // Animation
+        let time = 0;
+        function animate() {
+            requestAnimationFrame(animate);
+            time += 0.01;
+            
+            crystals.forEach((crystal) => {
+                crystal.rotation.x += crystal.userData.rotSpeed;
+                crystal.rotation.y += crystal.userData.rotSpeed * 0.7;
+                crystal.position.y += Math.sin(time + crystal.userData.floatOffset) * crystal.userData.floatSpeed;
+            });
+            
+            renderer.render(scene, camera);
+        }
+        animate();
+        
+        // Resize handler
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+        
+        // Navigation scroll effect
+        const nav = document.getElementById('nav');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        });
+        
+        // Mobile menu
+        function toggleMobileMenu() {
+            document.getElementById('mobileNav').classList.toggle('active');
+        }
+        
+        // GSAP Animations
+        // Hero animation
+        gsap.from('.hero-badge', { opacity: 0, y: 30, duration: 1, delay: 0.3 });
+        gsap.from('.hero-title', { opacity: 0, y: 50, duration: 1, delay: 0.5 });
+        gsap.from('.hero-subtitle', { opacity: 0, y: 30, duration: 1, delay: 0.7 });
+        gsap.from('.hero-cta', { opacity: 0, y: 30, duration: 1, delay: 0.9 });
+        gsap.from('.hero-bottle img', { opacity: 0, scale: 0.8, duration: 1.5, delay: 0.5, ease: 'back.out(1.7)' });
+        
+        // Stat cards animation
+        const statCards = document.querySelectorAll('.stat-card');
+        gsap.from(statCards, {
+            scrollTrigger: {
+                trigger: '.about-grid',
+                start: 'top 80%'
+            },
+            opacity: 0,
+            y: 50,
+            stagger: 0.15,
+            duration: 0.8
+        });
+        
+        // Counter animation
+        const counters = document.querySelectorAll('.stat-number');
+        counters.forEach(counter => {
+            const target = parseInt(counter.getAttribute('data-target'));
+            
+            ScrollTrigger.create({
+                trigger: counter,
+                start: 'top 80%',
+                onEnter: () => {
+                    gsap.to(counter, {
+                        innerHTML: target,
+                        duration: 2,
+                        snap: { innerHTML: 1 },
+                        ease: 'power2.out',
+                        onUpdate: function() {
+                            counter.innerHTML = Math.round(this.targets()[0].innerHTML).toLocaleString();
+                            if (target === 100) counter.innerHTML += '%';
+                            if (target === 5) counter.innerHTML += '+';
+                            if (target === 10) counter.innerHTML += '+';
+                        }
+                    });
+                }
+            });
+        });
+        
+        // Section animations
+        const sections = document.querySelectorAll('section');
+        sections.forEach(section => {
+            const header = section.querySelector('.section-header');
+            if (header) {
+                gsap.from(header, {
+                    scrollTrigger: {
+                        trigger: header,
+                        start: 'top 80%'
+                    },
+                    opacity: 0,
+                    y: 50,
+                    duration: 1
+                });
+            }
+        });
+        
+        // Tech steps animation
+        const techSteps = document.querySelectorAll('.tech-step');
+        techSteps.forEach((step, index) => {
+            gsap.from(step, {
+                scrollTrigger: {
+                    trigger: step,
+                    start: 'top 80%'
+                },
+                opacity: 0,
+                x: index % 2 === 0 ? -50 : 50,
+                duration: 0.8
+            });
+        });
+        
+        // Product cards animation
+        const productCards = document.querySelectorAll('.product-card');
+        gsap.from(productCards, {
+            scrollTrigger: {
+                trigger: '.products-showcase',
+                start: 'top 80%'
+            },
+            opacity: 0,
+            y: 80,
+            stagger: 0.2,
+            duration: 0.8
+        });
+        
+        // Composition bars animation
+        const compBars = document.querySelectorAll('.comp-bar-fill');
+        compBars.forEach(bar => {
+            const width = bar.style.width;
+            bar.style.width = '0%';
+            
+            ScrollTrigger.create({
+                trigger: bar,
+                start: 'top 80%',
+                onEnter: () => {
+                    gsap.to(bar, { width: width, duration: 1.5, ease: 'power2.out' });
+                }
+            });
+        });
+        
+        // Gallery animation
+        const galleryItems = document.querySelectorAll('.gallery-item');
+        gsap.from(galleryItems, {
+            scrollTrigger: {
+                trigger: '.gallery-grid',
+                start: 'top 80%'
+            },
+            opacity: 0,
+            scale: 0.9,
+            stagger: 0.1,
+            duration: 0.6
+        });
+        
+        // Lightbox functions
+        function openLightbox(src) {
+            document.getElementById('lightboxImage').src = src;
+            document.getElementById('lightbox').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        
+        document.getElementById('lightbox').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('lightbox')) {
+                closeLightbox();
+            }
+        });
+        
+        // PDF viewer
+        function openPDF(url) {
+            window.open(url, '_blank');
+        }
+        
+        // Form submission
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = this.name.value;
+            const phone = this.phone.value;
+            const message = this.message.value || 'Хочу заказать воду';
+            
+            const whatsappText = `Здравствуйте! Меня зовут ${name}. Мой телефон: ${phone}. ${message}`;
+            const whatsappUrl = `https://wa.me/77479188888?text=${encodeURIComponent(whatsappText)}`;
+            
+            window.open(whatsappUrl, '_blank');
+        });
+        
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+        
+        // Bottle rotation on scroll
+        const heroBottle = document.getElementById('heroBottle');
+        window.addEventListener('scroll', () => {
+            const scrollY = window.scrollY;
+            const rotation = scrollY * 0.1;
+            heroBottle.style.transform = `rotate(${Math.sin(rotation * 0.02) * 5}deg)`;
+        });
+    </script>
+</body>
+</html>
